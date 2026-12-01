@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+
+
+*{
+  box-sizing: border-box;
+  scroll-behavior: smooth;
+  
+}
+/* for button  */
+@keyframes saleShimmer {
+  0% {
+    transform: translateX(-140%) skewX(-24deg);
+  }
+  55%,
+  100% {
+    transform: translateX(260%) skewX(-24deg);
+  }
+}
+
+.sale-shimmer-effect {
+  position: relative;
+  overflow: hidden;
+}
+
+.sale-shimmer-effect::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.35),
+    transparent
+  );
+  animation: saleShimmer 1.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sale-shimmer-effect::after {
+    animation: none;
+    display: none;
+  }
+}
+
+/* button add  */
+@keyframes quickAddWiggle {
+  0%,
+  16%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  3% {
+    translate: -5px 0;
+    rotate: -1.5deg;
+  }
+  6% {
+    translate: 5px 0;
+    rotate: 1.5deg;
+  }
+  9% {
+    translate: -4px 0;
+    rotate: -1deg;
+  }
+  12% {
+    translate: 4px 0;
+    rotate: 1deg;
+  }
+  14.5% {
+    translate: -2px 0;
+    rotate: -0.5deg;
+  }
+}
+
+.quick-add-wiggle {
+  animation: quickAddWiggle 2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quick-add-wiggle {
+    animation: none;
+  }
+}
