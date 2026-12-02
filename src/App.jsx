@@ -6,7 +6,7 @@ import ShopByCategory from "./components/sections/ShopByCategory";
 import FeaturedProducts from "./components/sections/FeaturedProducts";
 import FeaturedBrands from "./components/sections/FeaturedBrands";
 import FaqSection from "./components/sections/FaqSection";
-import ClientReviews from "./components/sections/ClientReviews";
+import Reviews from "./components/sections/Reviews";
 import Footer from "./components/ui/Footer.jsx";
 import WhatsAppButton from "./components/ui/WhatsAppButton.jsx";
 import Layout from "./Layout.jsx";
@@ -26,13 +26,13 @@ function App() {
       <main>
       <Hero />
       <TrustBar />
-      <ShopByCategory />
       <Layout onCartStateChange={setCartState}>
-        {/* FeaturedProducts سيستلم onAddToCart تلقائياً عبر Layout */}
         <FeaturedProducts />
       </Layout>
+      <ShopByCategory />
+
       <FeaturedBrands />
-      {/* <ClientReviews/> */}
+      <Reviews />
       <FaqSection />
       <WhatsAppButton phone="96171123456" />
 </main>

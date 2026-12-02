@@ -1,6 +1,6 @@
 import skincare from '../../assets/skincare.jpg'
 import haircare from '../../assets/haircare.jpg'
-import perfum from '../../assets/perfum.jpg'
+import perfum from '../../assets/perfum1.jpg'
 import makeup from '../../assets/makeup-vedio.mp4'
 import limited from '../../assets/limited.mp4'
 

@@ -67,7 +67,7 @@ export default function FaqSection() {
                     >
                       <div className="flex flex-col gap-1.5">
                      
-                        <span className="font-serif text-base  leading-snug text-[#1A1A1A] transition-colors group-hover:text-[#B84A68] sm:text-xl lg:text-2xl">
+                        <span className="font-serif text-base  leading-snug text-[#1A1A1A] transition-colors group-hover:text-[#FBD511] sm:text-xl lg:text-2xl">
                           {item.question}
                         </span>
                       </div>

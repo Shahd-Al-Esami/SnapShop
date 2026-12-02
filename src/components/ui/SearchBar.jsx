@@ -207,7 +207,7 @@ export default function SearchBar({
       <form
         onSubmit={handleSubmit}
         role="search"
-        className="flex h-10 w-full min-w-0 items-center rounded-full border border-neutral-300 bg-white pl-2.5 pr-1 transition-colors focus-within:border-[#1A1A1A] focus-within:ring-2 focus-within:ring-[#FBD511] sm:h-11 sm:pl-3.5"
+        className="flex h-10 w-full min-w-0 items-center rounded-full border border-neutral-300 bg-white pl-2.5 pr-1 transition-colors  focus-within:ring-2 focus-within:ring-[#FBD511] sm:h-11 sm:pl-3.5"
       >
         <svg
           className="hidden h-4 w-4 shrink-0 text-[#1A1A1A]/55 min-[360px]:block sm:h-5 sm:w-5"

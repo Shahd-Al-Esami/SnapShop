@@ -1,11 +1,11 @@
-import hero3 from "../../assets/hero8.jpg";
+import hero3 from "../../assets/hero3.jpg";
 import Button from "../ui/Button.jsx";
 
 export default function HeroSection() {
   return (
     <section
       className="relative flex w-full flex-col items-center justify-start overflow-hidden
-                 bg-[#FFFFFF] min-h-[440px] sm:min-h-[500px]
+                  min-h-[440px] sm:min-h-[500px]
                  lg:h-[calc(100svh-4rem)] lg:max-h-[600px]
                  pt-6 sm:pt-8 md:pt-12 lg:pt-14 pb-8 sm:pb-12"
       aria-labelledby="hero-heading"
@@ -17,8 +17,8 @@ export default function HeroSection() {
       >
         <img
           src={hero3}
-          alt=""
-          className="block h-full w-full"
+          alt="snapshop hero image"
+          className="block h-full w-full object-cover object-bottom"
         />
       </div>
 
@@ -31,7 +31,7 @@ export default function HeroSection() {
           className="h-[360px] w-screen max-w-4xl rounded-full blur-2xl sm:h-[420px] sm:w-[92%] lg:h-[460px] lg:w-[82%] sm:blur-3xl"
           style={{
             background:
-              "radial-gradient(ellipse at center, rgba(250, 248, 245, 0.96) , rgba(250, 248, 245, 1) , rgba(250, 248, 245, 1), rgba(250, 248, 245, 1) )",
+              "radial-gradient(ellipse at center, rgba(250, 248, 245, 0.96) , rgba(250, 248, 245,0.5) 55%, rgba(250, 248, 245, 0.5)55% )",
           }}
         />
       </div>
@@ -75,7 +75,7 @@ export default function HeroSection() {
 
         {/* CTA */}
         <Button href="#featured-products" variant="primary" size="lg">
-          Shop Collection Now
+          Shop  Now
         </Button>
       </div>
 

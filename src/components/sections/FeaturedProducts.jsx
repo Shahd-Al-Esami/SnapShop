@@ -3,15 +3,32 @@ import SectionHeading from "../ui/SectionHeading";
 import ProductCard from "../ui/ProductCard";
 import Button from "../ui/Button";
 import QuickViewModal from "../ui/QuickViewModal";
-import { PRODUCTS, PRODUCT_TABS } from "../constants/products";
+import { PRODUCTS } from "../constants/products";
+
+const COLLECTION_TABS = [
+  { id: "bestsellers", label: "Best Sellers" },
+  { id: "new-arrivals", label: "New Arrivals" },
+];
+
+const CATEGORY_TABS = [
+  { id: "makeup", label: "Makeup" },
+  { id: "haircare", label: "Haircare" },
+  { id: "skincare", label: "Skincare" },
+  { id: "perfume", label: "Perfume" },
+];
 
 export default function FeaturedProducts({ onAddToCart }) {
-  const [activeTab, setActiveTab] = useState("bestsellers");
+  const [selectedCollection, setSelectedCollection] = useState("bestsellers");
+  const [selectedCategory, setSelectedCategory] = useState("makeup");
   const [activeQuickViewProduct, setActiveQuickViewProduct] = useState(null);
 
-  const visibleProducts = PRODUCTS.filter(
-    (product) => product.tab === activeTab
-  );
+  const visibleProducts = PRODUCTS.filter((product) => {
+    const productCategory = String(product.category || "").toLowerCase();
+    const matchesCategory = productCategory === selectedCategory;
+    const matchesCollection = product.tab === selectedCollection;
+
+    return matchesCategory && matchesCollection;
+  });
 
   const handleAddFromQuickView = (itemWithVariant) => {
     onAddToCart?.(itemWithVariant);
@@ -34,59 +51,87 @@ export default function FeaturedProducts({ onAddToCart }) {
           actionHref="#all-products"
         />
 
-        {/* شريط التبويبات (Tabs) باللون الأصفر */}
-        <div className="mb-6 flex items-center justify-between gap-4 sm:mb-8">
+        {/* شريط التبويبات: اليسار (Best Sellers / New Arrivals) واليمين (Makeup / Haircare / Skincare / Perfume) */}
+        <div className="mb-6 flex flex-col gap-3 sm:mb-8 lg:flex-row lg:items-center lg:justify-between">
+          {/* جهة اليسار: Best Sellers & New Arrivals */}
           <div
             role="tablist"
-            aria-label="Product collections"
-            className="inline-flex flex-wrap gap-2 rounded-full p-1.5"
+            aria-label="Collection filter"
+            className="inline-flex w-fit flex-wrap items-center gap-1.5 rounded-full border border-[#1A1A1A]/10 bg-[#FAF8F5] p-1.5"
           >
-            {PRODUCT_TABS.map((tab) => {
-              const isSelected = activeTab === tab.id;
+            {COLLECTION_TABS.map((col) => {
+              const isSelected = selectedCollection === col.id;
+              return (
+                <button
+                  key={col.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => setSelectedCollection(col.id)}
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-extrabold transition-colors sm:text-sm ${
+                    isSelected
+                      ? "bg-[#1A1A1A] text-[#FBD511] shadow-xs"
+                      : "text-[#4A4A4A] hover:text-[#1A1A1A]"
+                  }`}
+                >
+                  {col.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* جهة اليمين: الأقسام (Makeup, Haircare, Skincare, Perfume) */}
+          <div
+            role="tablist"
+            aria-label="Product categories"
+            className="inline-flex flex-wrap items-center gap-2 lg:justify-end"
+          >
+            {CATEGORY_TABS.map((cat) => {
+              const isSelected = selectedCategory === cat.id;
               return (
                 <Button
-                  key={tab.id}
+                  key={cat.id}
                   type="button"
                   role="tab"
                   size="sm"
                   variant="ghost"
                   aria-selected={isSelected}
-                  aria-controls={`panel-${tab.id}`}
-                  id={`tab-${tab.id}`}
-                  onClick={() => setActiveTab(tab.id)}
+                  onClick={() => setSelectedCategory(cat.id)}
                   className={
                     isSelected
                       ? "!rounded-full !bg-[#FBD511] !font-extrabold !text-[#1A1A1A] shadow-sm hover:!bg-[#FBD511]"
                       : "!rounded-full !bg-[#f8f6f1] !text-[#5C4D00] hover:!bg-[#FBD511]/30 hover:!text-[#1A1A1A]"
                   }
                 >
-                  {tab.label}
+                  {cat.label}
                 </Button>
               );
             })}
           </div>
-
-          <span className="hidden text-xs font-medium text-[#6B6B6B] sm:inline">
-            Showing {visibleProducts.length} essentials
-          </span>
         </div>
 
         {/* شبكة المنتجات المتجاوبة */}
-        <div
-          id={`panel-${activeTab}`}
-          role="tabpanel"
-          aria-labelledby={`tab-${activeTab}`}
-          className="grid grid-cols-1 gap-3.5 min-[640px]:grid-cols-2 sm:gap-5 lg:grid-cols-4 lg:gap-6"
-        >
-          {visibleProducts.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              onAddToCart={onAddToCart}
-              onQuickView={setActiveQuickViewProduct}
-            />
-          ))}
-        </div>
+        {visibleProducts.length > 0 ? (
+          <div
+            role="tabpanel"
+            className="grid grid-cols-1 gap-3.5 min-[640px]:grid-cols-2 sm:gap-5 lg:grid-cols-4 lg:gap-6"
+          >
+            {visibleProducts.map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                onAddToCart={onAddToCart}
+                onQuickView={setActiveQuickViewProduct}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-[#1A1A1A]/10 bg-[#FAF8F5] py-10 text-center">
+            <p className="text-sm font-medium text-[#1A1A1A]">
+              No products available in this selection yet.
+            </p>
+          </div>
+        )}
       </div>
 
       {/* نافذة المعاينة السريعة لاختيار الدرجة أو الحجم */}

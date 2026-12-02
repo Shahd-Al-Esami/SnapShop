@@ -1,54 +1,42 @@
-// src/components/ui/ReviewCard.jsx
-import StarRating from "./StarRating";
-
-export default function ReviewCard({ review }) {
-  const {
-    customerName,
-    city,
-    rating,
-    verifiedOrder,
-    purchasedTag,
-    deliveryNote,
-    comment,
-  } = review;
-
-  return (
-    <article className="flex h-full flex-col justify-between rounded-3xl border border-[#1A1A1A]/10 bg-white p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#1A1A1A]/25 hover:shadow-md sm:p-6">
-      <div>
-        {/* الصف العلوي: النجوم وشارة التوثيق */}
-        <div className="flex items-center justify-between gap-2">
-          <StarRating rating={rating} />
-          {verifiedOrder && (
-            <span className="rounded-full bg-[#FAF8F5] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#B84A68] ring-1 ring-[#B84A68]/20">
-              Verified Buyer
-            </span>
-          )}
+import { ArrowUpRight, BadgeCheck } from "lucide-react";
+import { StarRating } from "./StarRating.jsx";
+function ReviewCard({ review }) {
+  return <article className="group flex h-full flex-col rounded-3xl border border-primary-foreground/10 bg-primary-foreground/[0.04] p-6 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-gold/60 hover:bg-primary-foreground/[0.07]">
+      <div className="flex items-center gap-3">
+        <img
+    src={review.productImage}
+    alt={review.product}
+    loading="lazy"
+    className="h-11 w-11 shrink-0 rounded-2xl border border-primary-foreground/10 object-cover"
+  />
+        <div className="min-w-0 flex-1">
+          <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-gold/80">{review.tag}</p>
+          <p className="truncate text-sm font-medium text-primary-foreground">{review.product}</p>
         </div>
-
-        {/* نص التقييم */}
-        <p className="mt-4 font-serif text-sm leading-relaxed text-[#1A1A1A] sm:text-base">
-          &ldquo;{comment}&rdquo;
-        </p>
+        <span className="shrink-0 text-xs text-primary-foreground/50">{review.date}</span>
       </div>
 
-      {/* الجزء السفلي: اسم العميل والمدينة والتصنيف */}
-      <div className="mt-6 border-t border-[#1A1A1A]/8 pt-4">
-        <div className="flex items-center justify-between gap-2">
-          <div>
-            <p className="text-sm font-bold text-[#1A1A1A]">{customerName}</p>
-            <p className="text-xs text-[#6B6B6B]">
-              {city}, Lebanon
-              {deliveryNote ? ` • ${deliveryNote}` : ""}
-            </p>
+      <StarRating value={review.rating} size={14} className="mt-5 text-gold" />
+      <p className="mt-3 grow text-[15px] leading-7 text-primary-foreground/85">{review.text}</p>
+
+      <div className="mt-6 flex items-center gap-3 border-t border-primary-foreground/10 pt-4">
+        <img
+    src={review.avatar}
+    alt={`Photo of ${review.name}`}
+    loading="lazy"
+    className="h-10 w-10 shrink-0 rounded-full object-cover ring-1 ring-gold/40"
+  />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5">
+            <h3 className="truncate text-sm font-semibold text-primary-foreground">{review.name}</h3>
+            {review.verified && <BadgeCheck className="h-4 w-4 shrink-0 text-gold" aria-label="Verified buyer" />}
           </div>
-
-          {purchasedTag && (
-            <span className="rounded-full bg-[#1A1A1A] px-3 py-1 text-[10px] font-bold tracking-wide text-[#FBD511]">
-              {purchasedTag}
-            </span>
-          )}
+          <p className="truncate text-xs text-primary-foreground/50">{review.handle}</p>
         </div>
+        <ArrowUpRight className="h-4 w-4 shrink-0 text-primary-foreground/30 transition-colors group-hover:text-gold" aria-hidden />
       </div>
-    </article>
-  );
+    </article>;
 }
+export {
+  ReviewCard
+};
