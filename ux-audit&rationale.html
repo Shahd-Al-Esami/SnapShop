@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UX Audit &amp; Design Rationale Report — Snapaholicshop</title>
+  <!-- Google Fonts: Playfair Display & Inter for English; Cairo & Tajawal for Arabic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            alabaster: '#FAF8F5',
+            charcoal: '#1A1A1A',
+            mutedInk: '#4A4A4A',
+            subtleInk: '#6B6B6B',
+            goldAccent: '#FBD511',
+            goldSoft: '#FEF8D6',
+            berryAccent: '#B84A68',
+            berrySoft: '#F9EBEF',
+            warmBorder: '#E7E1D8'
+          },
+          fontFamily: {
+            sans: ['Inter', 'Cairo', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+            arabic: ['Cairo', 'Tajawal', 'sans-serif']
+          },
+          boxShadow: {
+            editorial: '0 18px 42px -16px rgba(26, 26, 26, 0.08)',
+            card: '0 6px 22px -8px rgba(26, 26, 26, 0.05)'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #1A1A1A;
+      font-family: 'Inter', sans-serif;
+    }
+    .ar-section {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      direction: rtl;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FAF8F5;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D4CBC0;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #1A1A1A;
+    }
+    /* Print Optimization */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #FFFFFF !important;
+      }
+      .print-break {
+        page-break-before: always;
+        break-before: page;
+      }
+      .shadow-editorial, .shadow-card {
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-goldAccent selection:text-charcoal">
+
+  <!-- Top Sticky Presentation Toolbar -->
+  <header class="no-print sticky top-0 z-50 border-b border-charcoal/10 bg-alabaster/95 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-2.5">
+        <span class="text-base font-black tracking-tight text-charcoal sm:text-lg">SNAPAHOLIC</span>
+        <span class="rounded-full bg-goldAccent px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-widest text-charcoal">
+          UX REPORT
+        </span>
+      </div>
+
+      <!-- View Filter / Language Switcher -->
+      <div role="tablist" aria-label="Report Language View" class="flex items-center rounded-full border border-charcoal/15 bg-white p-1 shadow-card">
+        <button
+          type="button"
+          data-view-mode="all"
+          class="view-tab-btn rounded-full bg-charcoal px-3.5 py-1.5 text-xs font-bold text-white transition">
+          Both (EN + AR)
+        </button>
+        <button
+          type="button"
+          data-view-mode="en"
+          class="view-tab-btn rounded-full px-3.5 py-1.5 text-xs font-semibold text-mutedInk hover:text-charcoal transition">
+          English Only
+        </button>
+        <button
+          type="button"
+          data-view-mode="ar"
+          class="view-tab-btn font-arabic rounded-full px-3.5 py-1.5 text-xs font-bold text-mutedInk hover:text-charcoal transition">
+          العربية فقط
+        </button>
+      </div>
+
+      <!-- Quick Jump & Print Actions -->
+      <div class="flex items-center gap-2">
+        <a href="#arabic-report" id="jump-to-ar-btn" class="font-arabic hidden sm:inline-flex items-center gap-1.5 rounded-full border border-charcoal/15 bg-white px-3.5 py-1.5 text-xs font-bold text-charcoal hover:border-charcoal transition">
+          <span>الانتقال للنسخة العربية</span>
+          <span aria-hidden="true">↓</span>
+        </a>
+        <button
+          type="button"
+          onclick="window.print()"
+          class="inline-flex items-center gap-1.5 rounded-full bg-goldAccent px-4 py-1.5 text-xs font-extrabold text-charcoal hover:bg-charcoal hover:text-goldAccent transition cursor-pointer shadow-card">
+          <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" />
+          </svg>
+          <span>Print / PDF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8 space-y-12">
+
+    <!-- HERO COVER & PROJECT METADATA CARD -->
+    <section class="relative overflow-hidden rounded-3xl bg-charcoal px-6 py-10 text-white shadow-editorial sm:px-12 sm:py-14">
+      <div aria-hidden="true" class="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-berryAccent/30 blur-3xl"></div>
+      <div aria-hidden="true" class="pointer-events-none absolute -bottom-28 left-8 h-64 w-64 rounded-full bg-goldAccent/20 blur-3xl"></div>
+
+      <div class="relative z-10">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="inline-flex items-center gap-2 rounded-full border border-goldAccent/40 bg-goldAccent/15 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-goldAccent">
+            UI/UX Case Study &amp; Audit
+          </span>
+          <span class="font-arabic rounded-full border border-white/15 bg-white/10 px-3.5 py-1 text-xs font-semibold text-white/90">
+            تقرير التدقيق السريع والتبرير التصميمي
+          </span>
+        </div>
+
+        <h1 class="mt-5 font-serif text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
+          UX Audit &amp; Design Rationale Report
+        </h1>
+        <p class="mt-3 max-w-3xl text-sm leading-relaxed text-white/80 sm:text-base">
+          Homepage Redesign &amp; Restructuring for <strong class="font-bold text-goldAccent">Snapaholicshop</strong> Grounded in <strong class="font-bold text-white">Laws of UX</strong>
+        </p>
+
+        <!-- Metadata Grid -->
+        <div class="mt-8 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="rounded-2xl border border-white/12 bg-white/5 p-4 backdrop-blur-sm">
+            <span class="block text-[10px] font-bold uppercase tracking-widest text-goldAccent">Target Store</span>
+            <span class="mt-1 block text-sm font-bold text-white">Snapaholicshop (Lebanon)</span>
+          </div>
+          <div class="rounded-2xl border border-white/12 bg-white/5 p-4 backdrop-blur-sm">
+            <span class="block text-[10px] font-bold uppercase tracking-widest text-goldAccent">Scope</span>
+            <span class="mt-1 block text-sm font-bold text-white">Homepage Redesign &amp; Restructuring</span>
+          </div>
+          <div class="rounded-2xl border border-white/12 bg-white/5 p-4 backdrop-blur-sm">
+            <span class="block text-[10px] font-bold uppercase tracking-widest text-goldAccent">Scientific Reference</span>
+            <span class="mt-1 block text-sm font-bold text-white">Laws of UX</span>
+          </div>
+          <div class="rounded-2xl border border-white/12 bg-white/5 p-4 backdrop-blur-sm">
+            <span class="block text-[10px] font-bold uppercase tracking-widest text-goldAccent">Submission Date</span>
+            <span class="mt-1 block text-sm font-bold text-white">Dec 2, 2026</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PART 1: ENGLISH REPORT                                                -->
+    <!-- ===================================================================== -->
+    <div id="english-report" class="space-y-10">
+
+      <!-- Section Badge -->
+      <div class="flex items-center justify-between border-b border-charcoal/12 pb-3">
+        <div class="flex items-center gap-2.5">
+          <span class="h-2.5 w-2.5 rounded-full bg-berryAccent"></span>
+          <span class="text-xs font-extrabold uppercase tracking-[0.2em] text-berryAccent">Part 01 — English Report</span>
+        </div>
+        <a href="#arabic-report" class="no-print font-arabic text-xs font-bold text-mutedInk hover:text-charcoal underline underline-offset-4">
+          الانتقال إلى النسخة العربية ↓
+        </a>
+      </div>
+
+      <!-- Executive Summary & Restructuring Goals -->
+      <section class="rounded-3xl border border-charcoal/10 bg-white p-6 shadow-card sm:p-8">
+        <h2 class="font-serif text-2xl font-bold text-charcoal sm:text-3xl">
+          Executive Summary &amp; Restructuring Goals
+        </h2>
+        <p class="mt-4 text-sm leading-relaxed text-mutedInk sm:text-base">
+          This project addresses high early bounce rates on the <strong class="font-semibold text-charcoal">Snapaholicshop</strong> homepage despite the store's strong value propositions: over 250 100% authentic beauty brands (such as Huda Beauty, Charlotte Tilbury, The Ordinary, Mielle, and Tarte), fast 2–5 day delivery, and Cash on Delivery (COD) for just <strong class="font-semibold text-charcoal">$5</strong> across all of Lebanon. This report documents the six core UX audit findings, the structural design decisions, and the six added interactive features mapped to established UX laws.
+        </p>
+      </section>
+
+      <!-- 1. Quick UX Audit of the Current Homepage -->
+      <section class="rounded-3xl border border-charcoal/10 bg-white p-6 shadow-card sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-[0.18em] text-berryAccent">Diagnostic Phase</span>
+            <h2 class="mt-1 font-serif text-2xl font-bold text-charcoal sm:text-3xl">
+              1. Quick UX Audit of the Current Homepage
+            </h2>
+          </div>
+          <span class="rounded-full bg-berrySoft px-3.5 py-1 text-xs font-bold text-berryAccent">
+            6 Core Friction Points
+          </span>
+        </div>
+
+        <p class="mt-3 text-sm leading-relaxed text-mutedInk sm:text-base">
+          Evaluating the current homepage through both a first-time shopper lens and a UX specialist perspective revealed <strong class="font-semibold text-charcoal">6 primary friction points</strong> that increase abandonment and hinder conversion:
+        </p>
+
+        <div class="mt-6 overflow-x-auto rounded-2xl border border-warmBorder">
+          <table class="w-full min-w-[680px] border-collapse text-left text-sm">
+            <thead>
+              <tr class="bg-charcoal text-white">
+                <th scope="col" class="w-12 px-4 py-3.5 text-center text-xs font-extrabold uppercase tracking-wider">#</th>
+                <th scope="col" class="w-1/4 px-4 py-3.5 text-xs font-extrabold uppercase tracking-wider">Identified Issue</th>
+                <th scope="col" class="w-[36%] px-4 py-3.5 text-xs font-extrabold uppercase tracking-wider">Detailed Observation on Current Page</th>
+                <th scope="col" class="px-4 py-3.5 text-xs font-extrabold uppercase tracking-wider">Impact on Shopper Experience</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-warmBorder">
+              <tr class="hover:bg-alabaster/80 transition">
+                <td class="px-4 py-4 text-center font-extrabold text-berryAccent">1</td>
+                <td class="px-4 py-4 font-bold text-charcoal">Choice Overload in Menus</td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">Displaying 250+ brands at once in lengthy lists alongside repeated category links in navigation.</td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">Slows down finding a desired brand and creates hesitation from the very first moment.</td>
+              </tr>
+              <tr class="bg-alabaster/45 hover:bg-alabaster/80 transition">
+                <td class="px-4 py-4 text-center font-extrabold text-berryAccent">2</td>
+                <td class="px-4 py-4 font-bold text-charcoal">Unpinned Navigation &amp; Unnoticeable Menu Trigger on Desktop</td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">Failing to keep navigation links pinned/sticky while scrolling on large screens, and collapsing them behind an unnoticeable button instead of displaying clear links.</td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">Forces desktop users to scroll all the way back up to switch categories and hides core browsing paths behind a low-visibility toggle.</td>
+              </tr>
+              <tr class="hover:bg-alabaster/80 transition">
+                <td class="px-4 py-4 text-center font-extrabold text-berryAccent">3</td>
+                <td class="px-4 py-4 font-bold text-charcoal">Product Card Clutter</td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">Repeating price labels (Regular / Sale / Unit price) and crowding multiple competing buttons inside each card.</td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">Increases cognitive load and makes scanning prices or adding items visually exhausting.</td>
+              </tr>
+              <tr class="bg-alabaster/45 hover:bg-alabaster/80 transition">
+                <td class="px-4 py-4 text-center font-extrabold text-berryAccent">4</td>
+                <td class="px-4 py-4 font-bold text-charcoal">Page Bloat &amp; Section Repetition</td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">Stacking nearly identical sections (<em>Picked for you</em>, <em>Best Sellers</em>, <em>New Arrivals</em>, <em>Trending</em>, <em>Featured</em>) with repeated items.</td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">Causes scroll fatigue and lowers engagement before visitors reach lower sections.</td>
+              </tr>
+              <tr class="hover:bg-alabaster/80 transition">
+                <td class="px-4 py-4 text-center font-extrabold text-berryAccent">5</td>
+                <td class="px-4 py-4 font-bold text-charcoal">Geographic UX Friction</td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">FAQ states delivery is within Lebanon only, while the footer includes a dropdown of 200+ countries.</td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">Creates operational inconsistency and can make shoppers question shipping accuracy.</td>
+              </tr>
+              <tr class="bg-alabaster/45 hover:bg-alabaster/80 transition">
+                <td class="px-4 py-4 text-center font-extrabold text-berryAccent">6</td>
+                <td class="px-4 py-4 font-bold text-charcoal">Intrusive Pop-up &amp; Weak Trust Framing</td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">An immediate <em>VVIP &amp; Limited Edition</em> pop-up interrupts first impressions, while core trust cues (100% authentic, $5 delivery) need clearer prominence.</td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">Disrupts initial exploration and misses immediate reassurance during the first few seconds.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 2. Core Structural UX Rationale -->
+      <section class="rounded-3xl border border-charcoal/10 bg-white p-6 shadow-card sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-[0.18em] text-berryAccent">Information Architecture &amp; Layout</span>
+            <h2 class="mt-1 font-serif text-2xl font-bold text-charcoal sm:text-3xl">
+              2. Core Structural UX Rationale
+            </h2>
+          </div>
+          <span class="rounded-full bg-goldSoft px-3.5 py-1 text-xs font-extrabold text-charcoal border border-goldAccent/50">
+            7 Structural Decisions
+          </span>
+        </div>
+
+        <p class="mt-3 text-sm leading-relaxed text-mutedInk sm:text-base">
+          To resolve these issues, the homepage is reorganized into a clear, low-friction flow—from announcement bar, responsive sticky header, hero section, trust bar, and category cards to product tabs, featured brands, FAQ accordion, and a consistent footer:
+        </p>
+
+        <div class="mt-6 overflow-x-auto rounded-2xl border border-warmBorder">
+          <table class="w-full min-w-[680px] border-collapse text-left text-sm">
+            <thead>
+              <tr class="bg-berryAccent text-white">
+                <th scope="col" class="w-12 px-4 py-3.5 text-center text-xs font-extrabold uppercase tracking-wider">#</th>
+                <th scope="col" class="w-[34%] px-4 py-3.5 text-xs font-extrabold uppercase tracking-wider">Implemented Design Decision</th>
+                <th scope="col" class="w-1/4 px-4 py-3.5 text-xs font-extrabold uppercase tracking-wider">UX Law / Principle</th>
+                <th scope="col" class="px-4 py-3.5 text-xs font-extrabold uppercase tracking-wider">How It Improved the Buyer Experience</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-warmBorder">
+              <tr class="hover:bg-alabaster/80 transition">
+                <td class="px-4 py-4 text-center font-extrabold text-berryAccent">1</td>
+                <td class="px-4 py-4 text-charcoal leading-relaxed">Streamlined top navigation to core categories with high-priority links at the start (Makeup/Skincare) and <strong>SALE</strong> at the end.</td>
+                <td class="px-4 py-4">
+                  <div class="flex flex-wrap gap-1.5">
+                    <span class="rounded-full bg-berrySoft px-2.5 py-1 text-xs font-bold text-berryAccent">Hick's Law</span>
+                    <span class="rounded-full bg-goldSoft px-2.5 py-1 text-xs font-bold text-charcoal">Serial Position Effect</span>
+                  </div>
+                </td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">Speeds up navigation decisions and improves recall of key links at the edges of the menu.</td>
+              </tr>
+              <tr class="bg-alabaster/45 hover:bg-alabaster/80 transition">
+                <td class="px-4 py-4 text-center font-extrabold text-berryAccent">2</td>
+                <td class="px-4 py-4 text-charcoal leading-relaxed">Kept the full navigation bar pinned/sticky during scrolling on laptop and desktop screens, while replacing it with a clean, compact menu button on small mobile screens.</td>
+                <td class="px-4 py-4">
+                  <div class="flex flex-wrap gap-1.5">
+                    <span class="rounded-full bg-berrySoft px-2.5 py-1 text-xs font-bold text-berryAccent">Fitts's Law</span>
+                    <span class="rounded-full bg-goldSoft px-2.5 py-1 text-xs font-bold text-charcoal">Jakob's Law</span>
+                  </div>
+                </td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">Keeps category links continuously accessible with zero scroll-back effort on large screens, while preserving screen space and familiar touch ergonomics on mobile devices.</td>
+              </tr>
+              <tr class="hover:bg-alabaster/80 transition">
+                <td class="px-4 py-4 text-center font-extrabold text-berryAccent">3</td>
+                <td class="px-4 py-4 text-charcoal leading-relaxed">Removed the intrusive entry pop-up (<em>VVIP &amp; Limited Edition</em>) so shoppers can explore the storefront immediately without interruption.</td>
+                <td class="px-4 py-4">
+                  <div class="flex flex-wrap gap-1.5">
+                    <span class="rounded-full bg-berrySoft px-2.5 py-1 text-xs font-bold text-berryAccent">Cognitive Load</span>
+                    <span class="rounded-full bg-goldSoft px-2.5 py-1 text-xs font-bold text-charcoal">User Control &amp; Freedom</span>
+                  </div>
+                </td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">Eliminates early friction and frustration, letting visitors build trust naturally before deciding to engage with promotions.</td>
+              </tr>
+              <tr class="bg-alabaster/45 hover:bg-alabaster/80 transition">
+                <td class="px-4 py-4 text-center font-extrabold text-berryAccent">4</td>
+                <td class="px-4 py-4 text-charcoal leading-relaxed">Cleaned product cards to show only a clear image, brand name, product title, price, and a single clear action.</td>
+                <td class="px-4 py-4">
+                  <span class="rounded-full bg-berrySoft px-2.5 py-1 text-xs font-bold text-berryAccent">Cognitive Load</span>
+                </td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">Removes visual noise so shoppers can scan products and understand pricing effortlessly.</td>
+              </tr>
+              <tr class="hover:bg-alabaster/80 transition">
+                <td class="px-4 py-4 text-center font-extrabold text-berryAccent">5</td>
+                <td class="px-4 py-4 text-charcoal leading-relaxed">Displayed 4 products per row with clear spacing, grouped card elements, and collapsed FAQ answers into an accordion (as well as collapsing footer link columns on mobile).</td>
+                <td class="px-4 py-4">
+                  <span class="rounded-full bg-berrySoft px-2.5 py-1 text-xs font-bold text-berryAccent">Law of Proximity</span>
+                </td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">Clarifies item boundaries and saves vertical space without overwhelming the page or mobile footer.</td>
+              </tr>
+              <tr class="bg-alabaster/45 hover:bg-alabaster/80 transition">
+                <td class="px-4 py-4 text-center font-extrabold text-berryAccent">6</td>
+                <td class="px-4 py-4 text-charcoal leading-relaxed">Aligned logo, search bar, cart icon, and account controls with familiar e-commerce conventions, and removed the 200-country footer dropdown in favor of Lebanon delivery and USD ($).</td>
+                <td class="px-4 py-4">
+                  <div class="flex flex-wrap gap-1.5">
+                    <span class="rounded-full bg-berrySoft px-2.5 py-1 text-xs font-bold text-berryAccent">Jakob's Law</span>
+                    <span class="rounded-full bg-goldSoft px-2.5 py-1 text-xs font-bold text-charcoal">UX Consistency</span>
+                  </div>
+                </td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">Creates instant familiarity and aligns store messaging with actual Lebanon-only shipping operations.</td>
+              </tr>
+              <tr class="hover:bg-alabaster/80 transition">
+                <td class="px-4 py-4 text-center font-extrabold text-berryAccent">7</td>
+                <td class="px-4 py-4 text-charcoal leading-relaxed">Applied a refined beauty visual system with generous whitespace, readable typography, and a prominent trust bar (100% authentic, $5 Lebanon delivery, COD).</td>
+                <td class="px-4 py-4">
+                  <span class="rounded-full bg-berrySoft px-2.5 py-1 text-xs font-bold text-berryAccent">Aesthetic-Usability Effect</span>
+                </td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">Elevates perceived quality and product authenticity while reinforcing buyer confidence.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3. Added Interactive Features & Functional Improvements -->
+      <section class="rounded-3xl border border-charcoal/10 bg-white p-6 shadow-card sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-[0.18em] text-berryAccent">Interactive Enhancements</span>
+            <h2 class="mt-1 font-serif text-2xl font-bold text-charcoal sm:text-3xl">
+              3. Added Interactive Features &amp; Functional Improvements
+            </h2>
+          </div>
+          <span class="rounded-full bg-charcoal px-3.5 py-1 text-xs font-bold text-goldAccent">
+            6 Functional Upgrades
+          </span>
+        </div>
+
+        <p class="mt-3 text-sm leading-relaxed text-mutedInk sm:text-base">
+          Beyond structural cleanup, <strong class="font-semibold text-charcoal">6 interactive features</strong> were added to help shoppers locate items faster and complete selection with minimal clicks:
+        </p>
+
+        <div class="mt-6 overflow-x-auto rounded-2xl border border-warmBorder">
+          <table class="w-full min-w-[680px] border-collapse text-left text-sm">
+            <thead>
+              <tr class="bg-charcoal text-white">
+                <th scope="col" class="w-12 px-4 py-3.5 text-center text-xs font-extrabold uppercase tracking-wider">#</th>
+                <th scope="col" class="w-[34%] px-4 py-3.5 text-xs font-extrabold uppercase tracking-wider">Added Feature</th>
+                <th scope="col" class="w-1/4 px-4 py-3.5 text-xs font-extrabold uppercase tracking-wider">UX Law / Reference</th>
+                <th scope="col" class="px-4 py-3.5 text-xs font-extrabold uppercase tracking-wider">How It Improved Shopping</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-warmBorder">
+              <tr class="hover:bg-alabaster/80 transition">
+                <td class="px-4 py-4 text-center font-extrabold text-berryAccent">1</td>
+                <td class="px-4 py-4 text-charcoal leading-relaxed"><strong>Smart Predictive Search Bar</strong> that helps users recall/predict what they want and saves recent searches.</td>
+                <td class="px-4 py-4">
+                  <div class="flex flex-wrap gap-1.5">
+                    <span class="rounded-full bg-berrySoft px-2.5 py-1 text-xs font-bold text-berryAccent">Hick's Law</span>
+                    <span class="rounded-full bg-goldSoft px-2.5 py-1 text-xs font-bold text-charcoal">Recognition Over Recall</span>
+                  </div>
+                </td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">Shortens long menu browsing with instant suggestions, while saved recent searches make returning to past queries effortless.</td>
+              </tr>
+              <tr class="bg-alabaster/45 hover:bg-alabaster/80 transition">
+                <td class="px-4 py-4 text-center font-extrabold text-berryAccent">2</td>
+                <td class="px-4 py-4 text-charcoal leading-relaxed"><strong>Curated Brands Section</strong> showcasing <strong>7 featured brands</strong> with an in-section brand search filter and a view-all option.</td>
+                <td class="px-4 py-4">
+                  <div class="flex flex-wrap gap-1.5">
+                    <span class="rounded-full bg-berrySoft px-2.5 py-1 text-xs font-bold text-berryAccent">Miller's Law</span>
+                    <span class="rounded-full bg-goldSoft px-2.5 py-1 text-xs font-bold text-charcoal">Hick's Law</span>
+                  </div>
+                </td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">Presenting 7 brands fits comfortable working-memory capacity (7 ± 2) without overwhelming users, while search and view-all unlock any of the 250+ brands quickly.</td>
+              </tr>
+              <tr class="hover:bg-alabaster/80 transition">
+                <td class="px-4 py-4 text-center font-extrabold text-berryAccent">3</td>
+                <td class="px-4 py-4 text-charcoal leading-relaxed"><strong>Combined <em>Best Sellers</em> and <em>New Arrivals</em> Tabs</strong> across core categories (<em>Makeup</em>, <em>Skincare</em>, <em>Haircare</em>, <em>Perfume</em>).</td>
+                <td class="px-4 py-4">
+                  <div class="flex flex-wrap gap-1.5">
+                    <span class="rounded-full bg-berrySoft px-2.5 py-1 text-xs font-bold text-berryAccent">Miller's Law</span>
+                    <span class="rounded-full bg-goldSoft px-2.5 py-1 text-xs font-bold text-charcoal">Jakob's Law</span>
+                  </div>
+                </td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">Organizes items into familiar, scannable groups so shoppers can explore top-selling or newly arrived products across categories without repetitive sections.</td>
+              </tr>
+              <tr class="bg-alabaster/45 hover:bg-alabaster/80 transition">
+                <td class="px-4 py-4 text-center font-extrabold text-berryAccent">4</td>
+                <td class="px-4 py-4 text-charcoal leading-relaxed"><strong>Distinct Discount Badge</strong> on discounted product cards to set deals apart visually.</td>
+                <td class="px-4 py-4">
+                  <span class="rounded-full bg-berrySoft px-2.5 py-1 text-xs font-bold text-berryAccent">Von Restorff Effect</span>
+                </td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">Draws immediate visual attention to promotions within the product grid without inspecting every card individually.</td>
+              </tr>
+              <tr class="hover:bg-alabaster/80 transition">
+                <td class="px-4 py-4 text-center font-extrabold text-berryAccent">5</td>
+                <td class="px-4 py-4 text-charcoal leading-relaxed"><strong>Customer Reviews &amp; Ratings Section</strong> highlighting authentic buyer feedback.</td>
+                <td class="px-4 py-4">
+                  <div class="flex flex-wrap gap-1.5">
+                    <span class="rounded-full bg-berrySoft px-2.5 py-1 text-xs font-bold text-berryAccent">Social Proof</span>
+                    <span class="rounded-full bg-goldSoft px-2.5 py-1 text-xs font-bold text-charcoal">Aesthetic-Usability Effect</span>
+                  </div>
+                </td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">Builds confidence in product authenticity and delivery reliability across Lebanon, reducing pre-purchase hesitation.</td>
+              </tr>
+              <tr class="bg-alabaster/45 hover:bg-alabaster/80 transition">
+                <td class="px-4 py-4 text-center font-extrabold text-berryAccent">6</td>
+                <td class="px-4 py-4 text-charcoal leading-relaxed"><strong>Interactive Quick-Select Pop-up</strong> allowing shoppers to pick a product, select a shade/color or size, and add to cart on the same page with minimal clicks.</td>
+                <td class="px-4 py-4">
+                  <div class="flex flex-wrap gap-1.5">
+                    <span class="rounded-full bg-berrySoft px-2.5 py-1 text-xs font-bold text-berryAccent">Fitts's Law</span>
+                    <span class="rounded-full bg-goldSoft px-2.5 py-1 text-xs font-bold text-charcoal">Reduced Cognitive Load</span>
+                  </div>
+                </td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">Cuts extra clicks and avoids slow full-page reloads, keeping the buying flow fast and direct.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Executive Takeaway for the Store Owner -->
+      <section class="rounded-3xl border border-charcoal/15 bg-alabaster p-6 sm:p-8">
+        <h2 class="font-serif text-2xl font-bold text-charcoal sm:text-3xl">
+          Executive Takeaway for the Store Owner
+        </h2>
+        <div class="mt-6 grid grid-cols-1 gap-5 md:grid-cols-3">
+          <div class="rounded-2xl border border-charcoal/10 bg-white p-5 shadow-card">
+            <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-goldAccent text-xs font-black text-charcoal">01</span>
+            <h3 class="mt-3 text-base font-extrabold text-charcoal">Faster Discovery, Less Clutter</h3>
+            <p class="mt-2 text-xs leading-relaxed text-mutedInk sm:text-sm">
+              Keeps navigation links sticky on desktop/laptop (and neatly collapsed into a button on mobile), while replacing giant brand lists and repetitive sections with predictive search, organized <em>Best Sellers</em> / <em>New Arrivals</em> tabs, and a focused 7-brand showcase with search.
+            </p>
+          </div>
+
+          <div class="rounded-2xl border border-charcoal/10 bg-white p-5 shadow-card">
+            <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-berryAccent text-xs font-black text-white">02</span>
+            <h3 class="mt-3 text-base font-extrabold text-charcoal">Uninterrupted Trust &amp; Local Clarity</h3>
+            <p class="mt-2 text-xs leading-relaxed text-mutedInk sm:text-sm">
+              Removes the intrusive entry pop-up, highlights 100% authenticity, $5 delivery and COD in Lebanon, and showcases customer reviews while eliminating the conflicting 200-country footer list.
+            </p>
+          </div>
+
+          <div class="rounded-2xl border border-charcoal/10 bg-white p-5 shadow-card">
+            <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-charcoal text-xs font-black text-goldAccent">03</span>
+            <h3 class="mt-3 text-base font-extrabold text-charcoal">Smoother Conversion</h3>
+            <p class="mt-2 text-xs leading-relaxed text-mutedInk sm:text-sm">
+              Spotlights discounts with a clear badge and lets shoppers choose shades/sizes and add to cart right on the page in minimal clicks.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PART 2: ARABIC REPORT (النسخة العربية)                                 -->
+    <!-- ===================================================================== -->
+    <div id="arabic-report" class="ar-section print-break space-y-10 pt-4">
+
+      <!-- Section Badge -->
+      <div class="flex items-center justify-between border-b border-charcoal/12 pb-3">
+        <div class="flex items-center gap-2.5">
+          <span class="h-2.5 w-2.5 rounded-full bg-berryAccent"></span>
+          <span class="text-xs font-extrabold tracking-wide text-berryAccent">الجزء الثاني — تقرير التدقيق السريع والتبرير التصميمي</span>
+        </div>
+        <a href="#english-report" class="no-print font-sans text-xs font-bold text-mutedInk hover:text-charcoal underline underline-offset-4">
+          ↑ Back to English Report
+        </a>
+      </div>
+
+      <!-- الملخص التنفيذي وأهداف إعادة الهيكلة -->
+      <section class="rounded-3xl border border-charcoal/10 bg-white p-6 shadow-card sm:p-8">
+        <h2 class="text-2xl font-extrabold text-charcoal sm:text-3xl">
+          الملخص التنفيذي وأهداف إعادة الهيكلة
+        </h2>
+        <p class="mt-4 text-sm leading-loose text-mutedInk sm:text-base">
+          انطلق هذا المشروع لمعالجة مشكلة مغادرة الزوار السريعة للصفحة الرئيسية في متجر <strong class="font-bold text-charcoal">Snapaholicshop</strong>، رغم امتلاك المتجر لمقومات تنافسية قوية تشمل توفير أكثر من 250 علامة تجارية أصلية 100% (مثل Huda Beauty وCharlotte Tilbury وThe Ordinary وMielle وTarte)، وخدمة التوصيل السريع خلال 2–5 أيام مع الدفع عند الاستلام بـ <strong class="font-bold text-charcoal">$5</strong> فقط في جميع أنحاء لبنان. يوثق هذا التقرير نتائج التدقيق في المشاكل الحالية، والقرارات التصميمية المتخذة، والميزات التفاعلية المضافة مدعومة بالأسس العلمية لتجربة المستخدم.
+        </p>
+      </section>
+
+      <!-- أولاً: تقرير التدقيق السريع للصفحة الحالية (UX Audit) -->
+      <section class="rounded-3xl border border-charcoal/10 bg-white p-6 shadow-card sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-extrabold text-berryAccent">مرحلة التشخيص والتحليل</span>
+            <h2 class="mt-1 text-2xl font-extrabold text-charcoal sm:text-3xl">
+              أولاً: تقرير التدقيق السريع للصفحة الحالية (UX Audit)
+            </h2>
+          </div>
+          <span class="rounded-full bg-berrySoft px-3.5 py-1 text-xs font-bold text-berryAccent">
+            6 مشاكل جوهرية
+          </span>
+        </div>
+
+        <p class="mt-3 text-sm leading-relaxed text-mutedInk sm:text-base">
+          بعد فحص الصفحة الرئيسية الحالية من منظور المتسوق الجديد وخبير تجربة المستخدم، تم رصد <strong class="font-bold text-charcoal">6 مشاكل جوهرية</strong> ترفع معدل الارتداد وتعيق إتمام الشراء:
+        </p>
+
+        <div class="mt-6 overflow-x-auto rounded-2xl border border-warmBorder">
+          <table class="w-full min-w-[680px] border-collapse text-right text-sm">
+            <thead>
+              <tr class="bg-charcoal text-white">
+                <th scope="col" class="w-12 px-4 py-3.5 text-center text-xs font-extrabold">#</th>
+                <th scope="col" class="w-1/4 px-4 py-3.5 text-xs font-extrabold">المشكلة المرصودة</th>
+                <th scope="col" class="w-[36%] px-4 py-3.5 text-xs font-extrabold">الوصف التفصيلي في الصفحة الحالية</th>
+                <th scope="col" class="px-4 py-3.5 text-xs font-extrabold">الأثر السلبي على تجربة المتسوق</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-warmBorder">
+              <tr class="hover:bg-alabaster/80 transition">
+                <td class="px-4 py-4 text-center font-extrabold text-berryAccent">1</td>
+                <td class="px-4 py-4 font-bold text-charcoal">إرهاق القوائم وتكدس الخيارات (Choice Overload)</td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">عرض أكثر من 250 علامة تجارية دفعة واحدة في قوائم مطولة مع تكرار بعض التصنيفات في شريط التنقل.</td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">يبطئ الوصول إلى العلامة المطلوبة ويسبب حيرة وتردداً منذ اللحظة الأولى لدخول المتجر.</td>
+              </tr>
+              <tr class="bg-alabaster/45 hover:bg-alabaster/80 transition">
+                <td class="px-4 py-4 text-center font-extrabold text-berryAccent">2</td>
+                <td class="px-4 py-4 font-bold text-charcoal">عدم تثبيت شريط التنقل واختصار الروابط بزر غير ملفت على الشاشات الكبيرة</td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">عدم تثبيت أزرار التنقلات في شريط التنقل أثناء التمرير (Scroll) على شاشات الحاسوب، واختصارها داخل زر غير ملفت للمستخدم بدلاً من إظهارها بوضوح.</td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">يضطر المتسوق على الشاشات الكبيرة للعودة لأعلى الصفحة للتنقل بين الأقسام، ويخفي مسارات التصفح الأساسية خلف زر يصعب ملاحظته.</td>
+              </tr>
+              <tr class="hover:bg-alabaster/80 transition">
+                <td class="px-4 py-4 text-center font-extrabold text-berryAccent">3</td>
+                <td class="px-4 py-4 font-bold text-charcoal">ازدحام بطاقات المنتجات (Product Cards Clutter)</td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">تكرار نصوص السعر (Regular / Sale / Unit price) وتعدد الأزرار المتنافسة داخل البطاقة الواحدة.</td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">يرفع الحمل المعرفي ويجعل مقارنة المنتجات وقراءة السعر الفعلي عملية مرهقة بصرياً.</td>
+              </tr>
+              <tr class="bg-alabaster/45 hover:bg-alabaster/80 transition">
+                <td class="px-4 py-4 text-center font-extrabold text-berryAccent">4</td>
+                <td class="px-4 py-4 font-bold text-charcoal">طول الصفحة وتكرار الأقسام (Page Bloat &amp; Repetition)</td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">تتابع أقسام متشابهة جداً (Picked for you، Best Sellers، New Arrivals، Trending، Featured) مع تكرار المنتجات نفسها.</td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">يؤدي إلى إرهاق التمرير (Scroll Fatigue) وانخفاض تفاعل الزائر قبل الوصول إلى نهاية الصفحة.</td>
+              </tr>
+              <tr class="hover:bg-alabaster/80 transition">
+                <td class="px-4 py-4 text-center font-extrabold text-berryAccent">5</td>
+                <td class="px-4 py-4 font-bold text-charcoal">تناقض جغرافي في التجربة (UX Friction)</td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">تأكيد الأسئلة الشائعة أن التوصيل محصور داخل لبنان فقط، مقابل وجود قائمة منسدلة لأكثر من 200 دولة في التذييل.</td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">يُضعف اتساق الرسالة التشغيلية للمتجر وقد يثير شكوك الزائر حول دقة معلومات الشحن.</td>
+              </tr>
+              <tr class="bg-alabaster/45 hover:bg-alabaster/80 transition">
+                <td class="px-4 py-4 text-center font-extrabold text-berryAccent">6</td>
+                <td class="px-4 py-4 font-bold text-charcoal">المقاطعة المفاجئة وضعف إبراز الثقة (Intrusive Pop-up)</td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">ظهور نافذة منبثقة (VVIP &amp; Limited Edition) فور الدخول، مع تشتت عوامل الطمأنينة الأساسية (أصلي 100%، توصيل $5).</td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">يقاطع رحلة الاستكشاف الأولى ويفوّت فرصة بناء الثقة الفورية في الثواني الأولى للزيارة.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ثانياً: التبرير التصميمي لإعادة هيكلة الواجهة (Core UX Rationale) -->
+      <section class="rounded-3xl border border-charcoal/10 bg-white p-6 shadow-card sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-extrabold text-berryAccent">هيكلة المعلومات وتجربة التصفح</span>
+            <h2 class="mt-1 text-2xl font-extrabold text-charcoal sm:text-3xl">
+              ثانياً: التبرير التصميمي لإعادة هيكلة الواجهة (Core UX Rationale)
+            </h2>
+          </div>
+          <span class="rounded-full bg-goldSoft px-3.5 py-1 text-xs font-extrabold text-charcoal border border-goldAccent/50">
+            7 قرارات تصميمية
+          </span>
+        </div>
+
+        <p class="mt-3 text-sm leading-relaxed text-mutedInk sm:text-base">
+          لحل المشاكل السابقة، أُعيد بناء الصفحة الرئيسية بتسلسل بصري مريح يبدأ بشريط الإعلان العلوي وشريط التنقل المتجاوب، مروراً بالقسم الترحيبي وشريط الثقة والتصنيفات، وصولاً إلى تبويبات المنتجات والعلامات التجارية وآراء وتقييمات العملاء والأكورديون للأسئلة الشائعة والتذييل المنضبط:
+        </p>
+
+        <div class="mt-6 overflow-x-auto rounded-2xl border border-warmBorder">
+          <table class="w-full min-w-[680px] border-collapse text-right text-sm">
+            <thead>
+              <tr class="bg-berryAccent text-white">
+                <th scope="col" class="w-12 px-4 py-3.5 text-center text-xs font-extrabold">#</th>
+                <th scope="col" class="w-[34%] px-4 py-3.5 text-xs font-extrabold">القرار التصميمي المنفّذ</th>
+                <th scope="col" class="w-1/4 px-4 py-3.5 text-xs font-extrabold">القانون العلمي (Laws of UX)</th>
+                <th scope="col" class="px-4 py-3.5 text-xs font-extrabold">الأثر الإيجابي على تجربة المشتري</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-warmBorder">
+              <tr class="hover:bg-alabaster/80 transition">
+                <td class="px-4 py-4 text-center font-extrabold text-berryAccent">1</td>
+                <td class="px-4 py-4 text-charcoal leading-relaxed">اختصار شريط التنقل إلى التصنيفات الأساسية ووضع أهم الروابط في البداية (المكياج/العناية) والعروض (SALE) في النهاية.</td>
+                <td class="px-4 py-4">
+                  <div class="flex flex-wrap gap-1.5">
+                    <span class="rounded-full bg-berrySoft px-2.5 py-1 text-xs font-bold text-berryAccent">قانون هيك (Hick's Law)</span>
+                    <span class="rounded-full bg-goldSoft px-2.5 py-1 text-xs font-bold text-charcoal">تأثير الموقع التسلسلي</span>
+                  </div>
+                </td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">يقلّل زمن اتخاذ القرار ويضمن تذكّر الروابط الأهم في بداية ونهاية القائمة بسهولة.</td>
+              </tr>
+              <tr class="bg-alabaster/45 hover:bg-alabaster/80 transition">
+                <td class="px-4 py-4 text-center font-extrabold text-berryAccent">2</td>
+                <td class="px-4 py-4 text-charcoal leading-relaxed">تثبيت شريط التنقل (Sticky Header) مع إظهار الروابط بوضوح أثناء التمرير على شاشات اللابتوب وDesktop، واستبداله بزر قائمة منظم ومناسب على الشاشات الصغيرة.</td>
+                <td class="px-4 py-4">
+                  <div class="flex flex-wrap gap-1.5">
+                    <span class="rounded-full bg-berrySoft px-2.5 py-1 text-xs font-bold text-berryAccent">قانون فيتس (Fitts's Law)</span>
+                    <span class="rounded-full bg-goldSoft px-2.5 py-1 text-xs font-bold text-charcoal">قانون جاكوب (Jakob's Law)</span>
+                  </div>
+                </td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">يبقي روابط التنقل في متناول اليد دائماً دون الحاجة للصعود لأعلى الصفحة على الشاشات الكبيرة، بينما يحافظ على مساحة العرض وسهولة اللمس في الهواتف.</td>
+              </tr>
+              <tr class="hover:bg-alabaster/80 transition">
+                <td class="px-4 py-4 text-center font-extrabold text-berryAccent">3</td>
+                <td class="px-4 py-4 text-charcoal leading-relaxed">إزالة المقاطعة المفاجئة (إلغاء نافذة VVIP &amp; Limited Edition المنبثقة عند الدخول) لإتاحة استكشاف المتجر بحرية منذ اللحظة الأولى.</td>
+                <td class="px-4 py-4">
+                  <div class="flex flex-wrap gap-1.5">
+                    <span class="rounded-full bg-berrySoft px-2.5 py-1 text-xs font-bold text-berryAccent">تقليل الحمل المعرفي</span>
+                    <span class="rounded-full bg-goldSoft px-2.5 py-1 text-xs font-bold text-charcoal">تحكّم المستخدم وحريته</span>
+                  </div>
+                </td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">يمنع الإزعاج الفوري ويحافظ على انسيابية رحلة التصفح، مما يسمح ببناء الثقة قبل عرض أي عروض ترويجية.</td>
+              </tr>
+              <tr class="bg-alabaster/45 hover:bg-alabaster/80 transition">
+                <td class="px-4 py-4 text-center font-extrabold text-berryAccent">4</td>
+                <td class="px-4 py-4 text-charcoal leading-relaxed">تنظيف بطاقة المنتج لتعرض فقط: صورة واضحة، اسم العلامة، اسم المنتج، السعر الفعلي، وزر إجراء واحد واضح.</td>
+                <td class="px-4 py-4">
+                  <span class="rounded-full bg-berrySoft px-2.5 py-1 text-xs font-bold text-berryAccent">الحمل المعرفي (Cognitive Load)</span>
+                </td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">يزيل التشويش البصري ويُمكّن المتسوق من مسح البطاقات وفهم السعر خلال أجزاء من الثانية.</td>
+              </tr>
+              <tr class="hover:bg-alabaster/80 transition">
+                <td class="px-4 py-4 text-center font-extrabold text-berryAccent">5</td>
+                <td class="px-4 py-4 text-charcoal leading-relaxed">عرض 4 منتجات في الصف الواحد وتجميع بيانات كل بطاقة بوضوح مع مسافات فاصلة، وطي الأسئلة الشائعة (وكذلك قوائم التذييل على الجوال) في أكورديون.</td>
+                <td class="px-4 py-4">
+                  <span class="rounded-full bg-berrySoft px-2.5 py-1 text-xs font-bold text-berryAccent">قانون التقارب (Law of Proximity)</span>
+                </td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">يعزز الإدراك البصري لحدود كل منتج ويوفر مساحة رأسية مريحة دون إطالة الصفحة أو التذييل على الهواتف.</td>
+              </tr>
+              <tr class="bg-alabaster/45 hover:bg-alabaster/80 transition">
+                <td class="px-4 py-4 text-center font-extrabold text-berryAccent">6</td>
+                <td class="px-4 py-4 text-charcoal leading-relaxed">توحيد مواقع الشعار، شريط البحث، السلة، والحساب وفق المعايير العالمية للمتاجر، وإزالة قائمة الـ 200 دولة من التذييل والاكتفاء بلبنان وعملة الدولار ($ USD).</td>
+                <td class="px-4 py-4">
+                  <div class="flex flex-wrap gap-1.5">
+                    <span class="rounded-full bg-berrySoft px-2.5 py-1 text-xs font-bold text-berryAccent">قانون جاكوب (Jakob's Law)</span>
+                    <span class="rounded-full bg-goldSoft px-2.5 py-1 text-xs font-bold text-charcoal">اتساق التجربة</span>
+                  </div>
+                </td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">يمنح الزائر شعوراً بالألفة الفورية ويوحّد الرسالة التشغيلية للمتجر حول التوصيل داخل لبنان.</td>
+              </tr>
+              <tr class="hover:bg-alabaster/80 transition">
+                <td class="px-4 py-4 text-center font-extrabold text-berryAccent">7</td>
+                <td class="px-4 py-4 text-charcoal leading-relaxed">اعتماد هوية بصرية فاخرة بمسافات بيضاء مريحة، خطوط مقروءة، وإبراز شريط الثقة (أصلي 100%، توصيل $5 في لبنان، دفع عند الاستلام).</td>
+                <td class="px-4 py-4">
+                  <span class="rounded-full bg-berrySoft px-2.5 py-1 text-xs font-bold text-berryAccent">تأثير الاستخدام الجمالي (Aesthetic-Usability Effect)</span>
+                </td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">يرفع انطباع الفخامة والموثوقية حول أصالة المستحضرات ويزيد استعداد الزائر للشراء.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ثالثاً: الميزات التفاعلية المضافة والتحسينات الوظيفية وربطها بقوانين UX -->
+      <section class="rounded-3xl border border-charcoal/10 bg-white p-6 shadow-card sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-extrabold text-berryAccent">التطوير الوظيفي والتفاعلي</span>
+            <h2 class="mt-1 text-2xl font-extrabold text-charcoal sm:text-3xl">
+              ثالثاً: الميزات التفاعلية المضافة والتحسينات الوظيفية وربطها بقوانين UX
+            </h2>
+          </div>
+          <span class="rounded-full bg-charcoal px-3.5 py-1 text-xs font-bold text-goldAccent">
+            6 ميزات تفاعلية
+          </span>
+        </div>
+
+        <p class="mt-3 text-sm leading-relaxed text-mutedInk sm:text-base">
+          إلى جانب إعادة الهيكلة البصرية، تم تطوير <strong class="font-bold text-charcoal">6 ميزات وظيفية وتفاعلية</strong> مصممة خصيصاً لتسريع وصول المتسوق إلى منتجه المفضل وإتمام الشراء بأقل جهد ممكن:
+        </p>
+
+        <div class="mt-6 overflow-x-auto rounded-2xl border border-warmBorder">
+          <table class="w-full min-w-[680px] border-collapse text-right text-sm">
+            <thead>
+              <tr class="bg-charcoal text-white">
+                <th scope="col" class="w-12 px-4 py-3.5 text-center text-xs font-extrabold">#</th>
+                <th scope="col" class="w-[34%] px-4 py-3.5 text-xs font-extrabold">الميزة المضافة في المتجر</th>
+                <th scope="col" class="w-1/4 px-4 py-3.5 text-xs font-extrabold">المرجع العلمي في UX</th>
+                <th scope="col" class="px-4 py-3.5 text-xs font-extrabold">كيف حسّنت تجربة التسوق؟</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-warmBorder">
+              <tr class="hover:bg-alabaster/80 transition">
+                <td class="px-4 py-4 text-center font-extrabold text-berryAccent">1</td>
+                <td class="px-4 py-4 text-charcoal leading-relaxed"><strong>شريط بحث ذكي وتنبؤي</strong> يساعد المستخدم على التذكر/التنبؤ بطلبه ويحفظ عمليات البحث الأخيرة.</td>
+                <td class="px-4 py-4">
+                  <div class="flex flex-wrap gap-1.5">
+                    <span class="rounded-full bg-berrySoft px-2.5 py-1 text-xs font-bold text-berryAccent">قانون هيك (Hick's Law)</span>
+                    <span class="rounded-full bg-goldSoft px-2.5 py-1 text-xs font-bold text-charcoal">دعم التعرّف والاسترجاع</span>
+                  </div>
+                </td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">يختصر التصفح الطويل عبر اقتراح النتائج الفورية، بينما يسهّل حفظ البحث الأخير العودة للمنتجات السابقة دون إعادة الكتابة.</td>
+              </tr>
+              <tr class="bg-alabaster/45 hover:bg-alabaster/80 transition">
+                <td class="px-4 py-4 text-center font-extrabold text-berryAccent">2</td>
+                <td class="px-4 py-4 text-charcoal leading-relaxed"><strong>قسم العلامات التجارية الذكي</strong> يستعرض 7 علامات مختارة مع بحث داخلي عن براند محدد وزر استعراض الكل.</td>
+                <td class="px-4 py-4">
+                  <div class="flex flex-wrap gap-1.5">
+                    <span class="rounded-full bg-berrySoft px-2.5 py-1 text-xs font-bold text-berryAccent">قانون ميلر (Miller's Law)</span>
+                    <span class="rounded-full bg-goldSoft px-2.5 py-1 text-xs font-bold text-charcoal">قانون هيك (Hick's Law)</span>
+                  </div>
+                </td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">عرض 7 علامات يقع ضمن سعة الذاكرة العاملة (7 ± 2) دون إغراق الزائر، مع إتاحة الوصول الفوري لأي علامة من الـ 250 عند البحث.</td>
+              </tr>
+              <tr class="hover:bg-alabaster/80 transition">
+                <td class="px-4 py-4 text-center font-extrabold text-berryAccent">3</td>
+                <td class="px-4 py-4 text-charcoal leading-relaxed"><strong>دمج تبويبي «الأكثر مبيعاً (Best Sellers)» و«وصل حديثاً (New Arrivals)»</strong> عبر التصنيفات الرئيسية (Makeup، Skincare، Haircare، Perfume).</td>
+                <td class="px-4 py-4">
+                  <div class="flex flex-wrap gap-1.5">
+                    <span class="rounded-full bg-berrySoft px-2.5 py-1 text-xs font-bold text-berryAccent">قانون ميلر (Miller's Law)</span>
+                    <span class="rounded-full bg-goldSoft px-2.5 py-1 text-xs font-bold text-charcoal">قانون جاكوب (Jakob's Law)</span>
+                  </div>
+                </td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">ينظّم المنتجات في مجموعات متماسكة ومألوفة تتيح استعراض الفئتين لكل تصنيف بسلاسة دون تكرار الأقسام أو إطالة الصفحة.</td>
+              </tr>
+              <tr class="bg-alabaster/45 hover:bg-alabaster/80 transition">
+                <td class="px-4 py-4 text-center font-extrabold text-berryAccent">4</td>
+                <td class="px-4 py-4 text-charcoal leading-relaxed"><strong>تمييز المنتجات المخفّضة عبر شارة خصم واضحة</strong> على بطاقة المنتج.</td>
+                <td class="px-4 py-4">
+                  <span class="rounded-full bg-berrySoft px-2.5 py-1 text-xs font-bold text-berryAccent">تأثير فون-ريستورف (Von Restorff Effect)</span>
+                </td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">يلفت نظر المتسوق فوراً إلى العروض والخصومات وسط شبكة المنتجات دون الحاجة لفحص تفاصيل كل بطاقة.</td>
+              </tr>
+              <tr class="hover:bg-alabaster/80 transition">
+                <td class="px-4 py-4 text-center font-extrabold text-berryAccent">5</td>
+                <td class="px-4 py-4 text-charcoal leading-relaxed"><strong>إضافة قسم آراء العملاء والتقييمات</strong> لإبراز تجارب المشترين الحقيقيين.</td>
+                <td class="px-4 py-4">
+                  <div class="flex flex-wrap gap-1.5">
+                    <span class="rounded-full bg-berrySoft px-2.5 py-1 text-xs font-bold text-berryAccent">الدليل الاجتماعي (Social Proof)</span>
+                    <span class="rounded-full bg-goldSoft px-2.5 py-1 text-xs font-bold text-charcoal">تأثير الاستخدام الجمالي</span>
+                  </div>
+                </td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">يعزّز ثقة العميل الجديد بجودة وأصالة المنتجات وسرعة التوصيل في لبنان، مما يقلل التردد قبل الشراء.</td>
+              </tr>
+              <tr class="bg-alabaster/45 hover:bg-alabaster/80 transition">
+                <td class="px-4 py-4 text-center font-extrabold text-berryAccent">6</td>
+                <td class="px-4 py-4 text-charcoal leading-relaxed"><strong>نافذة اختيار سريع تفاعلية (Pop-up)</strong> لاختيار المنتج وتحديد لونه أو حجمه وإضافته للسلة في الصفحة نفسها بأقل نقرات.</td>
+                <td class="px-4 py-4">
+                  <div class="flex flex-wrap gap-1.5">
+                    <span class="rounded-full bg-berrySoft px-2.5 py-1 text-xs font-bold text-berryAccent">قانون فيتس (Fitts's Law)</span>
+                    <span class="rounded-full bg-goldSoft px-2.5 py-1 text-xs font-bold text-charcoal">تقليل الحمل المعرفي</span>
+                  </div>
+                </td>
+                <td class="px-4 py-4 text-mutedInk leading-relaxed">يختصر خطوات الشراء ويلغي بطء الانتقال بين الصفحات، مع أزرار مريحة الحجم تسرّع الإضافة المباشرة للسلة.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- الخلاصة التنفيذية لصاحب المتجر -->
+      <section class="rounded-3xl border border-charcoal/15 bg-alabaster p-6 sm:p-8">
+        <h2 class="text-2xl font-extrabold text-charcoal sm:text-3xl">
+          الخلاصة التنفيذية لصاحب المتجر
+        </h2>
+        <div class="mt-6 grid grid-cols-1 gap-5 md:grid-cols-3">
+          <div class="rounded-2xl border border-charcoal/10 bg-white p-5 shadow-card">
+            <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-goldAccent text-xs font-black text-charcoal">01</span>
+            <h3 class="mt-3 text-base font-extrabold text-charcoal">تقليل التشتت وتسريع الوصول</h3>
+            <p class="mt-2 text-xs leading-relaxed text-mutedInk sm:text-sm">
+              تثبيت شريط التنقل على الشاشات الكبيرة (واختصاره بزر عملي على الهواتف)، واستبدال القوائم العملاقة والأقسام المكررة ببحث ذكي تنبؤي، وتبويبات منظمة (Best Sellers / New Arrivals)، وقسم علامات تجارية منضبط (7 علامات + بحث).
+            </p>
+          </div>
+
+          <div class="rounded-2xl border border-charcoal/10 bg-white p-5 shadow-card">
+            <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-berryAccent text-xs font-black text-white">02</span>
+            <h3 class="mt-3 text-base font-extrabold text-charcoal">بناء الثقة وتأكيد الهوية اللبنانية</h3>
+            <p class="mt-2 text-xs leading-relaxed text-mutedInk sm:text-sm">
+              إزالة المقاطعة المفاجئة عند الدخول، وإبراز الأصالة 100%، التوصيل بـ $5 والدفع عند الاستلام في لبنان، وإضافة آراء العملاء والتقييمات مع إزالة تناقض الدول في التذييل.
+            </p>
+          </div>
+
+          <div class="rounded-2xl border border-charcoal/10 bg-white p-5 shadow-card">
+            <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-charcoal text-xs font-black text-goldAccent">03</span>
+            <h3 class="mt-3 text-base font-extrabold text-charcoal">تسريع قرار الشراء</h3>
+            <p class="mt-2 text-xs leading-relaxed text-mutedInk sm:text-sm">
+              تمييز العروض بشارة خصم واضحة وتوفير نافذة اختيار اللون والحجم والإضافة للسلة في الصفحة نفسها بأقل نقرات ممكنة.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- Report Footer -->
+  <footer class="border-t border-charcoal/10 bg-white py-6 text-center text-xs text-subtleInk">
+    <div class="mx-auto max-w-6xl px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>Snapaholicshop — UX Audit &amp; Design Rationale Report (Laws of UX)</span>
+      <span class="font-arabic">تقرير التدقيق السريع والتبرير التصميمي • Dec 2, 2026</span>
+    </div>
+  </footer>
+
+  <!-- Interactive Language View Filter Logic -->
+  <script>
+    (function () {
+      const viewButtons = document.querySelectorAll('.view-tab-btn');
+      const enReport = document.getElementById('english-report');
+      const arReport = document.getElementById('arabic-report');
+      const jumpBtn = document.getElementById('jump-to-ar-btn');
+
+      function setViewMode(mode) {
+        viewButtons.forEach((btn) => {
+          const isActive = btn.getAttribute('data-view-mode') === mode;
+          if (isActive) {
+            btn.classList.add('bg-charcoal', 'text-white');
+            btn.classList.remove('text-mutedInk', 'hover:text-charcoal');
+          } else {
+            btn.classList.remove('bg-charcoal', 'text-white');
+            btn.classList.add('text-mutedInk', 'hover:text-charcoal');
+          }
+        });
+
+        if (mode === 'all') {
+          enReport.classList.remove('hidden');
+          arReport.classList.remove('hidden');
+          if (jumpBtn) jumpBtn.classList.remove('hidden');
+        } else if (mode === 'en') {
+          enReport.classList.remove('hidden');
+          arReport.classList.add('hidden');
+          if (jumpBtn) jumpBtn.classList.add('hidden');
+        } else if (mode === 'ar') {
+          enReport.classList.add('hidden');
+          arReport.classList.remove('hidden');
+          if (jumpBtn) jumpBtn.classList.add('hidden');
+        }
+      }
+
+      viewButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setViewMode(btn.getAttribute('data-view-mode'));
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
